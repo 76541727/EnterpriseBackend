@@ -4,13 +4,13 @@
 并内置一套 **自研 CMS 模板解析引擎**，前台直接用 `{cms:xxx}` 标签套模板输出页面。
 
 ```
-┌──────────────┐    /api/*    ┌───────────────────────────┐   Dapper   ┌────────────┐
+┌──────────────┐    /api/*     ┌───────────────────────────┐   Dapper    ┌────────────┐
 │ 管理后台      │ ───────────▶ │ Cms.Api (OWIN 自宿主:5080) │ ─────────▶ │ PostgreSQL │
-│ soybean-admin│              │  ├─ Web API   /api/**     │            └────────────┘
-│ (9725)       │              │  ├─ 前台渲染   /           │
-└──────────────┘              │  ├─ 模板引擎   {cms:标签}  │
-                              │  └─ 静态资源   /uploads   │
-                              └───────────────────────────┘
+│ soybean-admin│               │  ├─ Web API   /api/**     │             └────────────┘
+│ (9725)       │               │  ├─ 前台渲染   /           │
+└──────────────┘               │  ├─ 模板引擎   {cms:标签}  │
+                               │  └─ 静态资源   /uploads    │
+                               └───────────────────────────┘
 ```
 
 ## 一、目录结构
@@ -36,7 +36,7 @@
 ### 1. 数据库
 
 ```bash
-# 方式 ：已有 PostgreSQL（把库建好后依次执行三个脚本）
+# 已有 PostgreSQL（把库建好后依次执行三个脚本）
 createdb -U postgres -h 127.0.0.1 -p 5432 cms
 psql -U postgres -h 127.0.0.1 -p 5432 -d cms -f db/01_schema.sql
 psql -U postgres -h 127.0.0.1 -p 5432 -d cms -f db/02_seed.sql
@@ -59,7 +59,7 @@ bin/Debug/net45/Cms.Api.exe            # 默认 http://127.0.0.1:5080
 - 启动后可直接访问前台：<http://127.0.0.1:5080/>
 
 ### 3. 管理后台（Node ≥ 20，pnpm）
-
+![界面预览](docs/screenshots/04-content-page.png)
 ```bash
 cd admin
 pnpm install        # 国内网络可加 npm_config_registry=https://registry.npmmirror.com
@@ -73,10 +73,10 @@ pnpm build && pnpm preview --port 9725
 - 生产环境（`.env.prod`）：`VITE_SERVICE_BASE_URL` 填后端站点地址，前端请求会自动拼 `/api`。
 
 ### 4. 演示站内容与前台示例路由
+![界面预览](docs/screenshots/front-09-download.png)
+初始化数据（`db/02_seed.sql` + `db/03_templates.sql`）是一套完整的企业官网演示数据，栏目结构、文案、配色与区块布局参考石墨碳素材料行业网站：
 
-初始化数据（`db/02_seed.sql` + `db/03_templates.sql`）是一套完整的企业官网演示数据，栏目结构、文案、配色与区块布局参考石墨碳素材料行业：
-
-- 站点设置：公司名、Logo、ICP 备案号、SEO 三项、上海营销中心地址 / 电话 `021-xxxxxxxx` / 热线 `xxxxxxxx` / 邮箱 / `7*24 小时服务热线`
+- 站点设置：公司名、Logo、ICP 备案号、SEO 三项、上海营销中心地址 / 电话 `021-xxxxxxxx` / 热线 `139xxxxxxxx` / 邮箱 / `7*24 小时服务热线`
 - 单页面 4 个：公司简介 `about`、企业文化 `culture`、联系我们 `contact`（含联系信息表格 + 在线留言表单）、下载中心 `download`（含 2 个 PDF 下载）
 - 栏目 13 个（两级）：新闻资讯（公司动态 / 行业资讯 / 常见问题）、产品中心（石墨原材料 / 石墨舟及配件 / 半导体石墨 / 新能源石墨 / 石墨异形件 / 石墨衍生制品 / 陶瓷配件 / 热弯石墨件）
 - 文章 11 篇、产品 22 个（含型号 / 图集 / 技术参数 jsonb）、Banner 3 张、友链 1 条、留言 2 条
@@ -193,6 +193,17 @@ pnpm build && pnpm preview --port 9725
   - 单页面：`/page/about`、`/page/culture`、`/page/download`、`/page/contact` 均按当前页面高亮对应菜单。
   - 样式约定：`part_header` 里已写好 `.nav>li>a.active`、`.nav .sub a.active`、`.side-menu a.active`，换模板时保留 `.nav` / `.side-menu` 容器和这些选择器即可。
 ## 六、测试
+
+```bash
+# 后端接口自动化（需后端已启动）
+python scripts/api_test.py
+
+# 后台 UI 冒烟（需 pnpm preview 在 9725 + playwright/msedge）
+python scripts/ui_test.py        # 逐页访问 + 截图到 docs/screenshots/ + 统计 JS 错误
+
+# 前台页面截图
+python scripts/front_shot.py
+```
 
 当前状态（演示数据）：接口测试 **75/75 通过**（含修改密码全流程、媒体库上传/筛选/删除、模板预览 11 个 code，测试自身会还原站点名 / Banner / 留言等被改动数据）；后台 12 个页面 UI 冒烟 **JS 错误 0**（含媒体库上传→卡片→删除端到端、修改密码前端校验与原密码错误提示）；前台 13 条路由全部 200 且无残留模板标签。
 
