@@ -4,13 +4,13 @@
 并内置一套 **自研 CMS 模板解析引擎**，前台直接用 `{cms:xxx}` 标签套模板输出页面。
 
 ```
-┌──────────────┐    /api/*    ┌───────────────────────────┐   Dapper   ┌────────────┐
+┌──────────────┐    /api/*     ┌───────────────────────────┐   Dapper    ┌────────────┐
 │ 管理后台      │ ───────────▶ │ Cms.Api (OWIN 自宿主:5080) │ ─────────▶ │ PostgreSQL │
-│ soybean-admin│              │  ├─ Web API   /api/**     │            └────────────┘
-│ (9725)       │              │  ├─ 前台渲染   /           │
-└──────────────┘              │  ├─ 模板引擎   {cms:标签}  │
-                              │  └─ 静态资源   /uploads   │
-                              └───────────────────────────┘
+│ soybean-admin│               │  ├─ Web API   /api/**     │             └────────────┘
+│ (9725)       │               │  ├─ 前台渲染   /           │
+└──────────────┘               │  ├─ 模板引擎   {cms:标签}  │
+                               │  └─ 静态资源   /uploads    │
+                               └───────────────────────────┘
 ```
 
 ## 一、目录结构
@@ -36,15 +36,11 @@
 ### 1. 数据库
 
 ```bash
-# 方式 A：已有 PostgreSQL（把库建好后依次执行三个脚本）
+# 已有 PostgreSQL（把库建好后依次执行三个脚本）
 createdb -U postgres -h 127.0.0.1 -p 5432 cms
 psql -U postgres -h 127.0.0.1 -p 5432 -d cms -f db/01_schema.sql
 psql -U postgres -h 127.0.0.1 -p 5432 -d cms -f db/02_seed.sql
 psql -U postgres -h 127.0.0.1 -p 5432 -d cms -f db/03_templates.sql
-
-# 方式 B：本项目中已初始化好的隔离实例（端口 55432，trust 认证，免密码）
-"C:/Program Files/PostgreSQL/14/bin/pg_ctl.exe" -D .devdb/pgdata \
-  -o "-p 55432 -c listen_addresses=127.0.0.1" -l .devdb/pg.log start
 ```
 
 脚本执行时请确保客户端编码为 UTF-8（PowerShell 中先 `$env:PGCLIENTENCODING="UTF8"`）。
