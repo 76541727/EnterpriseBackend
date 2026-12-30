@@ -1,0 +1,12 @@
+C:\Users\Lyon\WorkBuddy\2026-12-30-09-26-56\server\Cms.Data\bin\Debug\net45\Cms.Data.dll
+C:\Users\Lyon\WorkBuddy\2026-12-30-09-26-56\server\Cms.Data\bin\Debug\net45\Cms.Data.pdb
+C:\Users\Lyon\WorkBuddy\2026-12-30-09-26-56\server\Cms.Data\bin\Debug\net45\Dapper.dll
+C:\Users\Lyon\WorkBuddy\2026-12-30-09-26-56\server\Cms.Data\bin\Debug\net45\Newtonsoft.Json.dll
+C:\Users\Lyon\WorkBuddy\2026-12-30-09-26-56\server\Cms.Data\bin\Debug\net45\Npgsql.dll
+C:\Users\Lyon\WorkBuddy\2026-12-30-09-26-56\server\Cms.Data\bin\Debug\net45\System.Threading.Tasks.Extensions.dll
+C:\Users\Lyon\WorkBuddy\2026-12-30-09-26-56\server\Cms.Data\obj\Debug\net45\Cms.Data.csproj.AssemblyReference.cache
+C:\Users\Lyon\WorkBuddy\2026-12-30-09-26-56\server\Cms.Data\obj\Debug\net45\Cms.Data.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Lyon\WorkBuddy\2026-12-30-09-26-56\server\Cms.Data\obj\Debug\net45\Cms.Data.csproj.CoreCompileInputs.cache
+C:\Users\Lyon\WorkBuddy\2026-12-30-09-26-56\server\Cms.Data\obj\Debug\net45\Cms.Data.csproj.Up2Date
+C:\Users\Lyon\WorkBuddy\2026-12-30-09-26-56\server\Cms.Data\obj\Debug\net45\Cms.Data.dll
+C:\Users\Lyon\WorkBuddy\2026-12-30-09-26-56\server\Cms.Data\obj\Debug\net45\Cms.Data.pdb

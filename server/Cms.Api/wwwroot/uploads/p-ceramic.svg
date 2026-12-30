@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5f8fd"/><stop offset="1" stop-color="#dfe9f8"/></linearGradient>
+<linearGradient id="tile" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#333c47"/><stop offset="1" stop-color="#1b222b"/></linearGradient>
+<pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#246FDD" stroke-opacity=".05"/></pattern>
+</defs>
+<rect width="800" height="600" fill="url(#bg)"/>
+<rect width="800" height="600" fill="url(#g)"/>
+<circle cx="650" cy="110" r="130" fill="#246FDD" fill-opacity=".08"/>
+<circle cx="130" cy="520" r="160" fill="#246FDD" fill-opacity=".06"/>
+<rect x="225" y="120" width="350" height="320" rx="22" fill="url(#tile)"/>
+<rect x="245" y="140" width="310" height="280" rx="14" fill="none" stroke="#ffffff" stroke-opacity=".08"/>
+<ellipse cx="400" cy="230" rx="80" ry="26" stroke="#ffffff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M320 230v120c0 14 36 26 80 26s80-12 80-26V230" stroke="#ffffff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="400" cy="350" rx="80" ry="26" stroke="#ffffff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="255" y="520" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="20" font-weight="700" fill="#1f2a37">陶瓷配件</text>
+<text x="255" y="546" font-family="Arial, Helvetica, sans-serif" font-size="12" letter-spacing="2" fill="#7B8288">CERAMIC PARTS</text>
+<rect x="225" y="120" width="8" height="70" rx="4" fill="#246FDD"/>
+</svg>
