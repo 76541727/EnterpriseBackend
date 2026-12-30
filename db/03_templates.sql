@@ -50,6 +50,9 @@ ul,ol{margin:0;padding:0}
 .nav .sub{position:absolute;left:50%;top:80px;transform:translateX(-50%) translateY(6px);min-width:172px;background:#fff;border-top:2px solid var(--brand);box-shadow:0 10px 28px rgba(15,35,60,.13);padding:8px 0;opacity:0;visibility:hidden;transition:.2s;border-radius:0 0 6px 6px}
 .nav .sub a{display:block;padding:9px 20px;font-size:14px;color:#444;white-space:nowrap}
 .nav .sub a:hover{background:var(--soft);color:var(--brand)}
+.nav>li>a.active{color:var(--brand)}
+.nav>li>a.active:after{transform:scaleX(1)}
+.nav .sub a.active{background:var(--soft);color:var(--brand);font-weight:600}
 .nav li:hover .sub{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0)}
 /* 按钮 */
 .btn{display:inline-block;padding:11px 30px;border-radius:3px;font-size:14.5px;line-height:1.4;border:1px solid transparent;cursor:pointer;transition:.25s;background:var(--brand);color:#fff}
@@ -159,6 +162,13 @@ ul,ol{margin:0;padding:0}
 .page-banner h1{position:relative;margin:0 0 6px;font-size:32px;letter-spacing:1px;line-height:1.4}
 .page-banner .crumb{position:relative;font-size:13.5px;color:rgba(255,255,255,.78)}
 .page-banner .crumb a{color:rgba(255,255,255,.9)}
+/* 内容区面包屑条 */
+.crumb-bar{display:flex;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted);line-height:1.8;padding:0 0 16px}
+.crumb-bar .label{color:#9aa1a9;margin-right:2px}
+.crumb-bar a{color:var(--muted)}
+.crumb-bar a:hover{color:var(--brand)}
+.crumb-bar .sep{margin:0 8px;color:#b9c0c9}
+.crumb-bar>span:last-child{color:#4b5563}
 /* 列表页布局 */
 .layout{display:grid;grid-template-columns:260px 1fr;gap:28px;padding:40px 0 60px;align-items:start}
 .side-box{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:22px;background:#fff}
@@ -166,6 +176,7 @@ ul,ol{margin:0;padding:0}
 .side-menu{padding:8px 0}
 .side-menu a{display:block;padding:11px 20px;font-size:14px;color:#444;border-left:3px solid transparent;transition:.2s;line-height:1.5}
 .side-menu a:hover{background:var(--soft);color:var(--brand);border-left-color:var(--brand)}
+.side-menu a.active{background:var(--soft);color:var(--brand);border-left-color:var(--brand);font-weight:600}
 .side-contact{padding:20px;background:var(--dark);color:#c2cbd5;border-radius:10px}
 .side-contact h4{margin:0 0 6px;color:#fff;font-size:16px}
 .side-contact .hot{font-size:22px;font-weight:700;color:#7fb6ff;margin:4px 0 10px;line-height:1.3}
@@ -488,6 +499,7 @@ $tpl${cms:include code="part_header"/}
     <div class="side-box">
       <div class="side-title">新闻资讯</div>
       <div class="side-menu">
+        <a href="/list/news">全部资讯</a>
         {cms:categorylist channel="article" parent="{cms:category id='news' field='id'}"}<a href="{field:url}">{field:name}</a>{/cms:categorylist}
       </div>
     </div>
@@ -499,6 +511,7 @@ $tpl${cms:include code="part_header"/}
     </div>
   </aside>
   <section class="main">
+    <div class="crumb-bar"><span class="label">当前位置：</span>{cms:crumb sep=">" home="首页"/}</div>
     <div class="news-list-page">
       {cms:articlelist category="{cms:context field='category_id'}" includeChildren="true" page="true" limit="8" order="is_top desc, published_at desc"}
       <div class="news-item">
@@ -532,6 +545,7 @@ $tpl${cms:include code="part_header"/}
     <div class="side-box">
       <div class="side-title">产品中心</div>
       <div class="side-menu">
+        <a href="/list/products">全部产品</a>
         {cms:categorylist channel="product" parent="{cms:category id='products' field='id'}"}<a href="{field:url}">{field:name}</a>{/cms:categorylist}
       </div>
     </div>
@@ -543,6 +557,7 @@ $tpl${cms:include code="part_header"/}
     </div>
   </aside>
   <section class="main">
+    <div class="crumb-bar"><span class="label">当前位置：</span>{cms:crumb sep=">" home="首页"/}</div>
     <div class="prod-grid" style="grid-template-columns:repeat(3,1fr)">
       {cms:productlist category="{cms:context field='category_id'}" includeChildren="true" page="true" limit="9" order="sort_order asc"}
       <a class="prod-card" href="{field:url}">
@@ -571,11 +586,14 @@ $tpl${cms:include code="part_header"/}
   </div>
 </div>
 
+<div class="container"><div class="crumb-bar" style="padding-top:18px"><span class="label">当前位置：</span>{cms:crumb sep=">" home="首页"/}</div></div>
+
 <div class="container layout">
   <aside>
     <div class="side-box">
       <div class="side-title">新闻资讯</div>
       <div class="side-menu">
+        <a href="/list/news">全部资讯</a>
         {cms:categorylist channel="article" parent="{cms:category id='news' field='id'}"}<a href="{field:url}">{field:name}</a>{/cms:categorylist}
       </div>
     </div>
@@ -609,6 +627,8 @@ $tpl${cms:include code="part_header"/}
     <div class="crumb">{cms:crumb/}</div>
   </div>
 </div>
+
+<div class="container"><div class="crumb-bar" style="padding-top:18px"><span class="label">当前位置：</span>{cms:crumb sep=">" home="首页"/}</div></div>
 
 <div class="container">
   <div class="detail-top">
@@ -669,6 +689,8 @@ $tpl${cms:include code="part_header"/}
   </div>
 </div>
 
+<div class="container"><div class="crumb-bar" style="padding-top:18px"><span class="label">当前位置：</span>{cms:crumb sep=">" home="首页"/}</div></div>
+
 <div class="container layout">
   <aside>
     <div class="side-box">
@@ -704,6 +726,8 @@ $tpl${cms:include code="part_header"/}
     <div class="crumb">{cms:crumb/}</div>
   </div>
 </div>
+
+<div class="container"><div class="crumb-bar" style="padding-top:18px"><span class="label">当前位置：</span>{cms:crumb sep=">" home="首页"/}</div></div>
 
 <div class="container layout">
   <aside>
@@ -746,6 +770,7 @@ $tpl${cms:include code="part_header"/}
 </div>
 
 <div class="container" style="padding:44px 0 60px">
+  <div class="crumb-bar" style="margin-top:-22px"><span class="label">当前位置：</span>{cms:crumb sep=">" home="首页"/}</div>
   <form class="search-box" method="get" action="/search">
     <input type="text" name="keyword" value="{cms:query name='keyword'}" placeholder="请输入关键词，如：石墨舟、石墨坩埚">
     <button class="btn" type="submit">搜索</button>

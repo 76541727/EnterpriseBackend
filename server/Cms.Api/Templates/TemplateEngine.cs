@@ -29,7 +29,7 @@ namespace Cms.Templates
         public string Path { get; set; }
         public string Keyword { get; set; }
         public Dictionary<string, string> Settings { get; set; }
-        /// <summary>上下文变量：category_id / category_name / page / article / product / meta_title / meta_keywords / meta_description / crumb_html</summary>
+        /// <summary>上下文变量：category_id / category_name / page / article / product / meta_title / meta_keywords / meta_description / crumb_items / crumb_html / active_paths</summary>
         public Dictionary<string, object> Vars { get; set; }
         /// <summary>列表循环的当前项作用域栈（{field:xxx} 优先取栈顶）</summary>
         public Stack<object> Scopes { get; set; }
@@ -91,7 +91,8 @@ namespace Cms.Templates
             var tpl = _s.Templates.GetByCode(code);
             if (tpl == null)
                 return "<h1>模板不存在：" + WebUtility.HtmlEncode(code) + "</h1>";
-            return Render(tpl.Content, ctx);
+            var html = Render(tpl.Content, ctx);
+            return ActiveNavHighlighter.Mark(html, ctx);
         }
 
         public string Render(string template, RenderContext ctx)
@@ -187,7 +188,9 @@ namespace Cms.Templates
                 case "page_description":
                     return WebUtility.HtmlEncode(VarStr(ctx, "meta_description"));
                 case "crumb":
-                    return VarStr(ctx, "crumb_html");
+                case "breadcrumb":
+                case "position":
+                    return BuildCrumbTag(node, ctx);
                 case "pagelist":
                     return BuildPagerHtml(ctx.Pager);
                 case "messageform":
@@ -523,6 +526,37 @@ namespace Cms.Templates
             plain = WebUtility.HtmlDecode(plain).Trim();
             if (plain.Length <= len) return plain;
             return plain.Substring(0, len) + "…";
+        }
+
+        /// <summary>
+        /// {cms:crumb/} 面包屑：默认输出上下文的 crumb_html；可带 sep（分隔符，默认 »）、home（首页文案）属性重新拼装，
+        /// 别名 {cms:breadcrumb/}、{cms:position/}。
+        /// </summary>
+        private string BuildCrumbTag(TemplateNode node, RenderContext ctx)
+        {
+            object raw;
+            var items = ctx.Vars.TryGetValue("crumb_items", out raw)
+                ? raw as List<KeyValuePair<string, string>>
+                : null;
+            var sep = Attr(node, ctx, "sep");
+            var home = Attr(node, ctx, "home");
+            if (items == null || items.Count == 0 || (sep == null && home == null))
+                return VarStr(ctx, "crumb_html");
+            if (string.IsNullOrEmpty(sep)) sep = "»";
+
+            var sb = new StringBuilder();
+            for (int i = 0; i < items.Count; i++)
+            {
+                var item = items[i];
+                var text = i == 0 && !string.IsNullOrEmpty(home) ? home : item.Key;
+                if (i > 0) sb.Append("<span class=\"sep\">").Append(WebUtility.HtmlEncode(sep)).Append("</span>");
+                if (string.IsNullOrEmpty(item.Value))
+                    sb.Append("<span>").Append(WebUtility.HtmlEncode(text)).Append("</span>");
+                else
+                    sb.Append("<a href=\"").Append(WebUtility.HtmlEncode(item.Value)).Append("\">")
+                      .Append(WebUtility.HtmlEncode(text)).Append("</a>");
+            }
+            return sb.ToString();
         }
 
         private static string BuildParamsHtml(string paramsJson)

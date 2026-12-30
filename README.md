@@ -36,15 +36,11 @@
 ### 1. 数据库
 
 ```bash
-# 方式 A：已有 PostgreSQL（把库建好后依次执行三个脚本）
+# 方式 ：已有 PostgreSQL（把库建好后依次执行三个脚本）
 createdb -U postgres -h 127.0.0.1 -p 5432 cms
 psql -U postgres -h 127.0.0.1 -p 5432 -d cms -f db/01_schema.sql
 psql -U postgres -h 127.0.0.1 -p 5432 -d cms -f db/02_seed.sql
 psql -U postgres -h 127.0.0.1 -p 5432 -d cms -f db/03_templates.sql
-
-# 方式 B：本项目中已初始化好的隔离实例（端口 55432，trust 认证，免密码）
-"C:/Program Files/PostgreSQL/14/bin/pg_ctl.exe" -D .devdb/pgdata \
-  -o "-p 55432 -c listen_addresses=127.0.0.1" -l .devdb/pg.log start
 ```
 
 脚本执行时请确保客户端编码为 UTF-8（PowerShell 中先 `$env:PGCLIENTENCODING="UTF8"`）。
@@ -78,12 +74,12 @@ pnpm build && pnpm preview --port 9725
 
 ### 4. 演示站内容与前台示例路由
 
-初始化数据（`db/02_seed.sql` + `db/03_templates.sql`）是一套完整的**宁波弘信新材料科技有限公司**企业官网演示数据，栏目结构、文案、配色与区块布局参考 <http://www.hon-sin.com>（石墨碳素材料行业）：
+初始化数据（`db/02_seed.sql` + `db/03_templates.sql`）是一套完整的企业官网演示数据，栏目结构、文案、配色与区块布局参考石墨碳素材料行业：
 
-- 站点设置：公司名、Logo、ICP 备案号、SEO 三项、上海营销中心地址 / 电话 `021-59888569` / 热线 `13524759598` / 邮箱 / `7*24 小时服务热线`
+- 站点设置：公司名、Logo、ICP 备案号、SEO 三项、上海营销中心地址 / 电话 `021-xxxxxxxx` / 热线 `xxxxxxxx` / 邮箱 / `7*24 小时服务热线`
 - 单页面 4 个：公司简介 `about`、企业文化 `culture`、联系我们 `contact`（含联系信息表格 + 在线留言表单）、下载中心 `download`（含 2 个 PDF 下载）
 - 栏目 13 个（两级）：新闻资讯（公司动态 / 行业资讯 / 常见问题）、产品中心（石墨原材料 / 石墨舟及配件 / 半导体石墨 / 新能源石墨 / 石墨异形件 / 石墨衍生制品 / 陶瓷配件 / 热弯石墨件）
-- 文章 11 篇、产品 22 个（含型号 / 图集 / 技术参数 jsonb）、Banner 3 张、友链 1 条（上海弘竣）、留言 2 条
+- 文章 11 篇、产品 22 个（含型号 / 图集 / 技术参数 jsonb）、Banner 3 张、友链 1 条、留言 2 条
 - 演示素材（`logo.svg`、`banner-1~3.svg`、`p-*.svg`、`honor-1~4.svg`、`about.svg`、`files/*.pdf`）由 `scripts/make_site_assets.py` 生成，纯占位图，可随时重跑
 - 前台样式集中在 `part_header` 模板的 `<style>` 里（主色 `#246FDD`，深色页脚，首页用纯 CSS 淡入轮播，无前端 JS 依赖）
 
@@ -161,7 +157,7 @@ pnpm build && pnpm preview --port 9725
 | 站点 | `{cms:site name="site_name"/}` | 输出站点设置项：`site_name/site_logo/icp_no/police_no/analytics_code/contact_phone/contact_email/contact_address` 等 |
 | 站点 | `{cms:logo/}` | 输出 Logo `<img>`（未上传则空串） |
 | SEO | `{cms:page_title/}`、`{cms:page_keywords/}`、`{cms:page_description/}` | 当前页面 SEO 三项 |
-| 公共 | `{cms:crumb/}`、`{cms:pagelist/}`、`{cms:messageform/}`、`{cms:include code="part_header"/}` | 面包屑 / 分页条 / 留言表单 / 引入公共片段 |
+| 公共 | `{cms:crumb/}`、`{cms:pagelist/}`、`{cms:messageform/}`、`{cms:include code="part_header"/}` | 面包屑（可 `sep=">" home="首页"` 定制分隔符与首页文案，别名 `{cms:breadcrumb/}`、`{cms:position/}`）/ 分页条 / 留言表单 / 引入公共片段 |
 | 变量 | `{cms:query name="keyword" default=""/}`、`{cms:context field="category_id"/}` | 地址栏参数 / 上下文（`category_id / category_name / keyword`） |
 | 单页 | `{cms:page code="about" field="content"/}`、`{cms:singlelist limit="5"}{field:title}{/cms:singlelist}` | 指定单页字段 / 遍历单页面 |
 | 栏目 | `{cms:category id="1" field="name"/}`、`{cms:categorylist channel="article" parent="0"}...{/cms:categorylist}` | 栏目字段 / 遍历栏目（`channel=article|product`） |
@@ -186,20 +182,19 @@ pnpm build && pnpm preview --port 9725
 
 公共片段 `part_header` / `part_footer` 由各模板 `{cms:include .../}` 引入。修改模板即改前台样式，无需重启。要让某个单页面用独立版式，只需在模板管理里新建 code 为 `single_` + 单页面代码（如 `single_contact`）的模板，无需改代码。
 
+### 4. 面包屑与导航/侧栏高亮
+
+- **面包屑标签**：`{cms:crumb/}` 输出 `首页 » 栏目 » 子栏目 » 当前位置` 的完整链路（栏目页到当前栏目、详情页带标题、单页面带页面标题、搜索页带关键词）。
+  可带属性：`sep=">"` 换分隔符（默认 `»`）、`home="首页"` 换首页文案；别名 `{cms:breadcrumb/}`、`{cms:position/}`。
+  演示模板在页面横幅（`.page-banner .crumb`）和内容区（`.crumb-bar`，位于主内容列顶部）各放了一处。
+- **菜单自动高亮**：引擎在渲染完页面后，根据当前页面上下文给顶部导航 `ul.nav` 与左侧菜单 `.side-menu` 里的链接追加 `active` 类（`Templates/ActiveNavHighlighter.cs`），模板里不用写任何条件判断：
+  - 顶部导航：当前栏目**及其上级栏目**高亮（如 `/list/company-news` → 新闻资讯 + 公司动态；子菜单命中时一级栏目自动带上 `active`）；
+  - 左侧菜单：只高亮**当前**栏目或页面（列表页 `全部资讯`/`全部产品` 对应父栏目地址）；
+  - 单页面：`/page/about`、`/page/culture`、`/page/download`、`/page/contact` 均按当前页面高亮对应菜单。
+  - 样式约定：`part_header` 里已写好 `.nav>li>a.active`、`.nav .sub a.active`、`.side-menu a.active`，换模板时保留 `.nav` / `.side-menu` 容器和这些选择器即可。
 ## 六、测试
 
-```bash
-# 后端接口自动化（需后端已启动）
-python scripts/api_test.py
-
-# 后台 UI 冒烟（需 pnpm preview 在 9725 + playwright/msedge）
-python scripts/ui_test.py        # 逐页访问 + 截图到 docs/screenshots/ + 统计 JS 错误
-
-# 前台页面截图
-python scripts/front_shot.py
-```
-
-当前状态（弘信新材料演示数据）：接口测试 **75/75 通过**（含修改密码全流程、媒体库上传/筛选/删除、模板预览 11 个 code，测试自身会还原站点名 / Banner / 留言等被改动数据）；后台 12 个页面 UI 冒烟 **JS 错误 0**（含媒体库上传→卡片→删除端到端、修改密码前端校验与原密码错误提示）；前台 13 条路由全部 200 且无残留模板标签。
+当前状态（演示数据）：接口测试 **75/75 通过**（含修改密码全流程、媒体库上传/筛选/删除、模板预览 11 个 code，测试自身会还原站点名 / Banner / 留言等被改动数据）；后台 12 个页面 UI 冒烟 **JS 错误 0**（含媒体库上传→卡片→删除端到端、修改密码前端校验与原密码错误提示）；前台 13 条路由全部 200 且无残留模板标签。
 
 ## 七、部署建议
 

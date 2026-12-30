@@ -29,6 +29,7 @@ namespace Cms.Templates
             ctx.Vars["meta_title"] = FirstNonEmpty(ctx.GetSetting("seo_title"), siteName);
             ctx.Vars["meta_keywords"] = ctx.GetSetting("seo_keywords");
             ctx.Vars["meta_description"] = ctx.GetSetting("seo_description");
+            SetActive(ctx, new[] { "/" }, new[] { "/" });
             return ctx;
         }
 
@@ -53,7 +54,10 @@ namespace Cms.Templates
             ctx.Vars["meta_title"] = FirstNonEmpty(category.SeoTitle, category.Name + " - " + ctx.GetSetting("site_name"));
             ctx.Vars["meta_keywords"] = FirstNonEmpty(category.SeoKeywords, ctx.GetSetting("seo_keywords"));
             ctx.Vars["meta_description"] = FirstNonEmpty(category.SeoDescription, category.Summary, ctx.GetSetting("seo_description"));
-            ctx.Vars["crumb_html"] = CategoryChainHtml(s, category);
+            var chain = CategoryChain(s, category);
+            SetCrumb(ctx, ChainCrumbItems(chain, null));
+            // 侧栏只高亮当前栏目；顶部导航连同上级栏目一起高亮
+            SetActive(ctx, new[] { CategoryUrl(category) }, chain.Select(CategoryUrl));
             return ctx;
         }
 
@@ -68,7 +72,11 @@ namespace Cms.Templates
             ctx.Vars["meta_keywords"] = FirstNonEmpty(article.SeoKeywords, article.Tags, ctx.GetSetting("seo_keywords"));
             ctx.Vars["meta_description"] = FirstNonEmpty(article.SeoDescription, article.Summary, ctx.GetSetting("seo_description"));
             var cat = s.Categories.GetById(article.CategoryId);
-            ctx.Vars["crumb_html"] = CategoryChainHtml(s, cat, article.Title);
+            var chain = CategoryChain(s, cat);
+            SetCrumb(ctx, ChainCrumbItems(chain, article.Title));
+            var navActive = chain.Select(CategoryUrl).ToList();
+            navActive.Add("/article/" + article.Id);
+            SetActive(ctx, cat != null ? new[] { CategoryUrl(cat) } : null, navActive);
             return ctx;
         }
 
@@ -83,7 +91,11 @@ namespace Cms.Templates
             ctx.Vars["meta_keywords"] = FirstNonEmpty(product.SeoKeywords, ctx.GetSetting("seo_keywords"));
             ctx.Vars["meta_description"] = FirstNonEmpty(product.SeoDescription, product.Summary, ctx.GetSetting("seo_description"));
             var cat = s.Categories.GetById(product.CategoryId);
-            ctx.Vars["crumb_html"] = CategoryChainHtml(s, cat, product.Name);
+            var chain = CategoryChain(s, cat);
+            SetCrumb(ctx, ChainCrumbItems(chain, product.Name));
+            var navActive = chain.Select(CategoryUrl).ToList();
+            navActive.Add("/product/" + product.Id);
+            SetActive(ctx, cat != null ? new[] { CategoryUrl(cat) } : null, navActive);
             return ctx;
         }
 
@@ -100,7 +112,9 @@ namespace Cms.Templates
                 new KeyValuePair<string, string>("首页", "/"),
                 new KeyValuePair<string, string>(page.Title, null)
             };
-            ctx.Vars["crumb_html"] = BuildCrumb(items);
+            SetCrumb(ctx, items);
+            // 单页面高亮：当前页面（导航一级栏目由 ActiveNavHighlighter 根据子菜单命中自动带出）
+            SetActive(ctx, new[] { "/page/" + page.Code }, new[] { "/page/" + page.Code });
             return ctx;
         }
 
@@ -125,7 +139,8 @@ namespace Cms.Templates
                 new KeyValuePair<string, string>("首页", "/"),
                 new KeyValuePair<string, string>("搜索：" + (keyword ?? ""), null)
             };
-            ctx.Vars["crumb_html"] = BuildCrumb(items);
+            SetCrumb(ctx, items);
+            SetActive(ctx, new[] { "/search" }, new[] { "/search" });
             return ctx;
         }
 
@@ -134,31 +149,61 @@ namespace Cms.Templates
             return "/list/" + (string.IsNullOrEmpty(c.Slug) ? c.Id.ToString(CultureInfo.InvariantCulture) : c.Slug);
         }
 
+        /// <summary>栏目从根到自身的链路（用于面包屑与菜单高亮）</summary>
+        private static List<Category> CategoryChain(AppServices s, Category category)
+        {
+            var chain = new List<Category>();
+            if (category == null) return chain;
+            var current = category;
+            int guard = 0;
+            while (current != null && guard++ < 20)
+            {
+                chain.Insert(0, current);
+                if (current.ParentId == 0) break;
+                current = s.Categories.GetById(current.ParentId);
+            }
+            return chain;
+        }
+
         /// <summary>首页 » 新闻资讯 » 公司动态 (» 文章标题)</summary>
-        private static string CategoryChainHtml(AppServices s, Category category, string tailTitle = null)
+        private static List<KeyValuePair<string, string>> ChainCrumbItems(List<Category> chain, string tailTitle)
         {
             var items = new List<KeyValuePair<string, string>> { new KeyValuePair<string, string>("首页", "/") };
-            if (category != null)
+            for (int i = 0; i < chain.Count; i++)
             {
-                // 从当前栏目向上回溯到根
-                var chain = new List<Category>();
-                var current = category;
-                int guard = 0;
-                while (current != null && guard++ < 20)
-                {
-                    chain.Insert(0, current);
-                    if (current.ParentId == 0) break;
-                    current = s.Categories.GetById(current.ParentId);
-                }
-                foreach (var c in chain)
-                {
-                    var isLast = c.Id == category.Id && string.IsNullOrEmpty(tailTitle);
-                    items.Add(new KeyValuePair<string, string>(c.Name, isLast ? null : CategoryUrl(c)));
-                }
+                var c = chain[i];
+                var isLast = i == chain.Count - 1 && string.IsNullOrEmpty(tailTitle);
+                items.Add(new KeyValuePair<string, string>(c.Name, isLast ? null : CategoryUrl(c)));
             }
             if (!string.IsNullOrEmpty(tailTitle))
                 items.Add(new KeyValuePair<string, string>(tailTitle, null));
-            return BuildCrumb(items);
+            return items;
+        }
+
+        /// <summary>存入面包屑条目与默认 HTML（模板中 {cms:crumb/} / {cms:breadcrumb/} 可再用 sep、home 属性定制）</summary>
+        private static void SetCrumb(RenderContext ctx, List<KeyValuePair<string, string>> items)
+        {
+            ctx.Vars["crumb_items"] = items;
+            ctx.Vars["crumb_html"] = BuildCrumb(items);
+        }
+
+        /// <summary>
+        /// 渲染后由 ActiveNavHighlighter 加 active 类的地址集合：
+        /// exactPaths 用于左侧菜单（只高亮当前栏目/页面），navPaths 用于顶部导航（含所属上级栏目）。
+        /// </summary>
+        private static void SetActive(RenderContext ctx, IEnumerable<string> exactPaths, IEnumerable<string> navPaths)
+        {
+            ctx.Vars["active_paths"] = CleanPaths(exactPaths);
+            ctx.Vars["active_nav"] = CleanPaths(navPaths ?? exactPaths);
+        }
+
+        private static List<string> CleanPaths(IEnumerable<string> paths)
+        {
+            var list = new List<string>();
+            if (paths != null)
+                foreach (var p in paths)
+                    if (!string.IsNullOrWhiteSpace(p)) list.Add(p);
+            return list;
         }
 
         public static string BuildCrumb(List<KeyValuePair<string, string>> items)

@@ -25,7 +25,7 @@ namespace Cms.Templates
                 var tpl = _s.Templates.GetByCode(code);
                 content = tpl == null ? "" : tpl.Content;
             }
-            return _s.Engine.Render(content, ctx);
+            return ActiveNavHighlighter.Mark(_s.Engine.Render(content, ctx), ctx);
         }
 
         public RenderContext BuildContext(string code, int? sampleId)

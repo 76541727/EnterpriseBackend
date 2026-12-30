@@ -116,7 +116,7 @@ namespace Cms.Api.Controllers
                     new TagItem { Tag = "{cms:page_title/}", Desc = "当前页面 SEO 标题（自动带站点名后缀）" },
                     new TagItem { Tag = "{cms:page_keywords/}", Desc = "当前页面 SEO 关键词" },
                     new TagItem { Tag = "{cms:page_description/}", Desc = "当前页面 SEO 描述" },
-                    new TagItem { Tag = "{cms:crumb/}", Desc = "当前页面面包屑导航 HTML" },
+                    new TagItem { Tag = "{cms:crumb/}", Desc = "当前页面面包屑导航（首页 » 栏目 » 当前位置）；可加 sep=\" > \" 换分隔符、home=\"首页\" 换首页文案；别名 {cms:breadcrumb/}、{cms:position/}" },
                     new TagItem { Tag = "{cms:include code=\"part_header\"/}", Desc = "引入公共片段模板（如 part_header、part_footer）" },
                     new TagItem { Tag = "{cms:query name=\"keyword\" default=\"\"/}", Desc = "输出地址栏查询参数（已做 HTML 转义）" },
                     new TagItem { Tag = "{cms:context field=\"category_id\" default=\"0\"/}", Desc = "输出上下文变量：category_id / category_name / keyword" },
