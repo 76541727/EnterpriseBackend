@@ -63,7 +63,7 @@ bin/Debug/net45/Cms.Api.exe            # 默认 http://127.0.0.1:5080
 - 启动后可直接访问前台：<http://127.0.0.1:5080/>
 
 ### 3. 管理后台（Node ≥ 20，pnpm）
-
+![界面预览](docs/screenshots/04-content-page.png)
 ```bash
 cd admin
 pnpm install        # 国内网络可加 npm_config_registry=https://registry.npmmirror.com
@@ -77,7 +77,7 @@ pnpm build && pnpm preview --port 9725
 - 生产环境（`.env.prod`）：`VITE_SERVICE_BASE_URL` 填后端站点地址，前端请求会自动拼 `/api`。
 
 ### 4. 演示站内容与前台示例路由
-
+![界面预览](docs/screenshots/front-09-download.png)
 初始化数据（`db/02_seed.sql` + `db/03_templates.sql`）是一套完整的**宁波弘信新材料科技有限公司**企业官网演示数据，栏目结构、文案、配色与区块布局参考 <http://www.hon-sin.com>（石墨碳素材料行业）：
 
 - 站点设置：公司名、Logo、ICP 备案号、SEO 三项、上海营销中心地址 / 电话 `021-59888569` / 热线 `13524759598` / 邮箱 / `7*24 小时服务热线`
